@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arbuzian CS2 // HvH Cheat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080f08;
+            --card: #0f1a10;
+            --border: #1e2e20;
+            --accent: #22c55e;
+            --accent-dim: #166534;
+            --text: #e8f5e8;
+            --subtext: #7a8f7a;
+            --gold: #fbbf24;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* --- Навигация --- */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            background: rgba(8, 15, 8, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--accent);
+            text-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            margin-left: 30px;
+            font-weight: 600;
+            transition: 0.3s;
+            font-size: 15px;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            background: radial-gradient(circle at center, rgba(22, 101, 52, 0.2) 0%, var(--bg) 70%);
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: 72px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: var(--subtext);
+            max-width: 700px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-dim), var(--accent));
+            color: white;
+            padding: 16px 42px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn:hover {
+            box-shadow: 0 6px 25px rgba(34, 197, 94, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* --- Features & Comparison Section --- */
+        .section {
+            padding: 100px 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 40px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--subtext);
+            font-size: 18px;
+            margin-bottom: 60px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 35px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-dim);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card p {
+            color: var(--subtext);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        /* Специальные стили для сравнения */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .compare-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            transition: 0.3s;
+        }
+
+        .compare-card:hover {
+            border-color: var(--accent);
+        }
+
+        .compare-card h3 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .compare-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .compare-card li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--subtext);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+        }
+
+        .compare-card li:last-child {
+            border-bottom: none;
+        }
+
+        .check { color: var(--accent); font-weight: bold; }
+        .cross { color: #ff4444; font-weight: bold; }
+        .gold-text { color: var(--gold); font-weight: 600; }
+
+        /* --- KeyGen Section --- */
+        .keygen-section {
+            padding: 100px 20px;
+            display: flex;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(22, 101, 52, 0.1) 0%, var(--bg) 50%);
+        }
+
+        .keygen-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .keygen-box h2 {
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .keygen-box p {
+            color: var(--subtext);
+            margin-bottom: 30px;
+        }
+
+        .key-display {
+            font-family: 'Fira Code', monospace;
+            font-size: 26px;
+            color: var(--accent);
+            background: #050a05;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .copy-btn {
+            background: transparent;
+            color: var(--subtext);
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        .copy-btn:hover { color: var(--accent); }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid var(--border);
+            color: var(--subtext);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">🍉 ARBUZIAN</div>
+        <div class="nav-links">
+            <a href="#compare">Сравнение</a>
+            <a href="#features">Функции</a>
+            <a href="#keygen">Ключи</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>ARBUZIAN CS2 HvH</h1>
+        <p>Продвинутый внутренний чит с обходом защиты на уровне ядра. Идеальный Silent Aim, Visual Spinbot и полный контроль над игрой.</p>
+        <a href="#keygen" class="btn">Получить ключ</a>
+    </section>
+
+    <section id="compare" class="section">
+        <h2 class="section-title">External vs Internal</h2>
+        <p class="section-subtitle">Выберите версию, которая подходит именно вам.</p>
+        
+        <div class="compare-grid">
+            <!-- External -->
+            <div class="compare-card">
+                <h3 style="color: #4ade80;">External</h3>
+                <ul>
+                    <li><span class="check">✔</span> Работает как отдельная программа (снаружи игры)</li>
+                    <li><span class="check">✔</span> Проще в разработке и использовании</li>
+                    <li><span class="check">✔</span> Меньше риск мгновенного бана при правильной настройке</li>
+                    <li><span class="cross">✖</span> Не может изменять состояние игры (отдачу, урон)</li>
+                    <li><span class="cross">✖</span> <b>Silent Aim и Spinbot кривой</b> (фундаментальное ограничение)</li>
+                    <li><span class="check">✔</span> Базовые функции: ESP, Aimbot, Triggerbot, RCS, Bhop</li>
+                </ul>
+            </div>
+
+            <!-- Internal -->
+            <div class="compare-card">
+                <h3 style="color: #fbbf24;">Internal (DLL)</h3>
+                <ul>
+                    <li><span class="check">✔</span> Внедряется напрямую в процесс игры</li>
+                    <li><span class="check">✔</span> <b>Полный доступ к CUserCmd</b> (изменение углов до отправки на сервер)</li>
+                    <li><span class="check">✔</span> <b>Идеальный Silent Aim</b> и <b>Visual Spinbot</b> (камера ровная, модель крутится)</li>
+                    <li><span class="check">✔</span> Отключение отдачи, изменение анимаций, и другие глубокие модификации</li>
+                    <li><span class="cross">✖</span> Высокий риск обнаружения при инъекции без ручного маппинга</li>
+                    <li><span class="check">✔</span> Требует более сложной разработки и защиты</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="section">
+        <h2 class="section-title">Возможности</h2>
+        <p class="section-subtitle">Функции, доступные в Internal-версии.</p>
+        <div class="grid">
+            <div class="card">
+                <h3>🎯 Perfect Silent Aim</h3>
+                <p>Снапы на уровне CreateMove. Идеальное попадание в хитбокс без движения вашей камеры.</p>
+            </div>
+            <div class="card">
+                <h3>💥 Visual Spinbot</h3>
+                <p>Ваша камера смотрит ровно, а враги видят бешеное вращение модели на 360 градусов.</p>
+            </div>
+            <div class="card">
+                <h3>👁 Advanced ESP</h3>
+                <p>Скелеты, боксы, глоу и отображение оружия. Рисуется через ImGui с минимальной нагрузкой на FPS.</p>
+            </div>
+            <div class="card">
+                <h3>🛡 Undetected</h3>
+                <p>Ручной маппинг (Manual Map), стирание PE-заголовков и очистка следов инъекции в памяти.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="keygen" class="keygen-section">
+        <div class="keygen-box">
+            <h2>Генератор ключей</h2>
+            <p>Лимит: <b>1 ключ в час</b></p>
+            
+            <div class="key-display" id="keyDisplay">Нажмите кнопку ниже</div>
+            <button class="copy-btn" id="copyBtn" onclick="copyKey()" style="display: none;">📋 Скопировать ключ</button>
+            
+            <button class="btn" id="genBtn" style="width: 100%;" onclick="generateKey()">Сгенерировать</button>
+        </div>
+    </section>
+
+    <footer>
+        © 2024 Arbuzian. Все права защищены. <br>
+        <span style="font-size: 12px; opacity: 0.5;">For educational purposes only.</span>
+    </footer>
+
+    <script>
+        const genBtn = document.getElementById('genBtn');
+        const keyDisplay = document.getElementById('keyDisplay');
+        const copyBtn = document.getElementById('copyBtn');
+        const COOLDOWN_MS = 60 * 60 * 1000; // 1 час
+
+        let timerInterval = null;
+
+        window.onload = () => {
+            const lastGen = localStorage.getItem('arbuzian_last_gen');
+            if (lastGen) {
+                const timePassed = Date.now() - parseInt(lastGen);
+                if (timePassed < COOLDOWN_MS) {
+                    startCooldown(COOLDOWN_MS - timePassed);
+                }
+            }
+        };
+
+        function generateKey() {
+            const lastGen = localStorage.getItem('arbuzian_last_gen');
+            if (lastGen && (Date.now() - parseInt(lastGen)) < COOLDOWN_MS) {
+                return;
+            }
+
+            let x = Math.floor(Math.random() * 9000) + 1000;
+            let y = (x * 73 + 1337) % 10000;
+            let yStr = y.toString().padStart(4, '0');
+            let key = `ARBZ-${x}-${yStr}`;
+            
+            keyDisplay.innerText = key;
+            keyDisplay.style.color = "var(--accent)";
+            copyBtn.style.display = "inline-block";
+
+            localStorage.setItem('arbuzian_last_gen', Date.now().toString());
+            startCooldown(COOLDOWN_MS);
+        }
+
+        function startCooldown(remainingMs) {
+            genBtn.disabled = true;
+            genBtn.style.background = "var(--card)";
+            genBtn.style.color = "var(--subtext)";
+            genBtn.style.cursor = "not-allowed";
+            genBtn.style.borderColor = "var(--border)";
+            genBtn.style.boxShadow = "none";
+            
+            copyBtn.style.display = "none";
+
+            let endTime = Date.now() + remainingMs;
+
+            clearInterval(timerInterval);
+            
+            function updateTimer() {
+                let now = Date.now();
+                let left = endTime - now;
+
+                if (left <= 0) {
+                    clearInterval(timerInterval);
+                    genBtn.disabled = false;
+                    genBtn.style.background = "linear-gradient(135deg, var(--accent-dim), var(--accent))";
+                    genBtn.style.color = "white";
+                    genBtn.style.cursor = "pointer";
+                    genBtn.style.boxShadow = "0 4px 15px rgba(34, 197, 94, 0.3)";
+                    genBtn.innerText = "Сгенерировать";
+                    keyDisplay.innerText = "Нажмите кнопку ниже";
+                    keyDisplay.style.color = "var(--accent)";
+                    return;
+                }
+
+                let minutes = Math.floor(left / 60000);
+                let seconds = Math.floor((left % 60000) / 1000);
+                
+                genBtn.innerText = `Ждите: ${minutes}м ${seconds}с`;
+            }
+
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function copyKey() {
+            let text = keyDisplay.innerText;
+            if (text.includes("ARBZ")) {
+                navigator.clipboard.writeText(text).then(() => {
+                    copyBtn.innerText = "✅ Скопировано!";
+                    setTimeout(() => { copyBtn.innerText = "📋 Скопировать ключ"; }, 2000);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
