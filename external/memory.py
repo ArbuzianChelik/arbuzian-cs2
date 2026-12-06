@@ -82,13 +82,15 @@ def _get_cs2_hwnd():
     return _cs2_hwnd[0]
 
 
-def is_game_foreground(window_title="Counter-Strike 2"):
+def is_game_foreground(window_title="Counter-Strike 2", ignore_hwnds=None):
     cs2 = _get_cs2_hwnd()
     if not cs2:
         return False
     fg = user32.GetForegroundWindow()
     if not fg:
         return False
+    if ignore_hwnds and fg in ignore_hwnds:
+        return True
     if fg == cs2:
         return True
     return user32.GetAncestor(fg, 2) == cs2
@@ -143,8 +145,7 @@ class Memory:
         return info.SizeOfImage
 
     def read(self, address: int, size: int) -> bytes:
-        """Читает память. Лимиты мягкие — чтение само по себе безопасно."""
-        if address <= 0 or size <= 0 or size > 0x10000000:  # 256 МБ максимум
+        if address <= 0 or size <= 0 or size > 0x10000000:
             raise OSError(f"Bad read params: addr=0x{address:X} size={size}")
         buf = ctypes.create_string_buffer(size)
         bytes_read = ctypes.c_size_t(0)
@@ -159,7 +160,6 @@ class Memory:
         raise OSError(f"Read failed at 0x{address:X}")
 
     def write(self, address: int, data: bytes) -> bool:
-        """Строгая валидация — именно запись вызывает краши при плохом адресе."""
         if address < 0x10000 or not data or len(data) > 0x1000:
             return False
         bytes_written = ctypes.c_size_t(0)
