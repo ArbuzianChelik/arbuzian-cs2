@@ -152,6 +152,8 @@ class Menu:
         self._visible = False
         self._current_cat = list(TABS.keys())[0]
         self._children_frames = {}
+        self._child_styles = {}
+        self._children_enabled = {}
 
         # --- Хелпер для получения текущего профиля (совместимость) ---
         if self.cfg_mgr:
@@ -368,21 +370,22 @@ class Menu:
                     continue
                 v = self.config[key]
                 is_parent_item = (parent_key and key == parent_key)
+                widget_parent = child_container if parent_key and child_container is not None else parent
                 if isinstance(v, tuple) and v[0] == "slider":
-                    card = self._slider(parent, key, v)
+                    card = self._slider(widget_parent, key, v)
                 elif isinstance(v, tuple) and v[0] == "combo":
-                    card = self._combo(parent, key, v)
+                    card = self._combo(widget_parent, key, v)
                 elif hasattr(v, "get"):
-                    card = self._switch(parent, key, v)
+                    card = self._switch(widget_parent, key, v, self.refresh_visibility if is_parent_item else None)
                 else:
                     continue
                 if is_parent_item:
                     card.pack(fill="x", padx=10, pady=3)
                     child_container = ctk.CTkFrame(parent, fg_color="transparent")
-                    child_container.pack(fill="x")
+                    child_container.pack(fill="x", padx=(14, 0))
                     self._children_frames[parent_key] = child_container
                 elif parent_key and child_container is not None:
-                    card.pack(in_=child_container, fill="x", padx=10, pady=3)
+                    card.pack(fill="x", padx=10, pady=3)
                 else:
                     card.pack(fill="x", padx=10, pady=3)
 
@@ -390,10 +393,11 @@ class Menu:
         if widget:
             Tooltip(widget, lambda k=key: self._t(k))
 
-    def _switch(self, parent, label, var):
+    def _switch(self, parent, label, var, command=None):
         card = ctk.CTkFrame(parent, fg_color="#0c1410", corner_radius=8)
         sw = ctk.CTkSwitch(card, text=label, variable=var, font=ctk.CTkFont("Segoe UI", 12),
-                           progress_color=ACCENT, button_color="#2a3a2a", button_hover_color="#4a5a4a", text_color=TEXT)
+                           progress_color=ACCENT, button_color="#2a3a2a", button_hover_color="#4a5a4a",
+                           text_color=TEXT, command=command)
         sw.pack(fill="x", padx=12, pady=8)
         self._attach_tooltip(sw, label)
         return card
@@ -436,10 +440,56 @@ class Menu:
                 is_on = bool(self.config[parent_key].get())
             except Exception:
                 is_on = True
-            if is_on:
-                container.pack(fill="x")
-            else:
-                container.pack_forget()
+            if self._children_enabled.get(parent_key) == is_on:
+                continue
+            self._children_enabled[parent_key] = is_on
+            self._set_children_enabled(container, is_on)
+
+    def _set_children_enabled(self, container, enabled):
+        for card in container.winfo_children():
+            for widget in (card, *self._descendants(card)):
+                styles = self._child_styles.setdefault(widget, {})
+                if isinstance(widget, ctk.CTkFrame):
+                    options = ("fg_color",)
+                elif isinstance(widget, ctk.CTkLabel):
+                    options = ("text_color",)
+                elif isinstance(widget, ctk.CTkSwitch):
+                    options = ("state", "text_color", "progress_color", "button_color", "button_hover_color")
+                elif isinstance(widget, ctk.CTkSlider):
+                    options = ("state", "progress_color", "button_color", "button_hover_color", "fg_color")
+                elif isinstance(widget, ctk.CTkOptionMenu):
+                    options = ("state", "fg_color", "button_color", "button_hover_color", "text_color")
+                else:
+                    continue
+
+                for option in options:
+                    if option not in styles:
+                        styles[option] = widget.cget(option)
+
+                updated = styles.copy()
+                if not enabled:
+                    if isinstance(widget, ctk.CTkFrame):
+                        if styles["fg_color"] != "transparent":
+                            updated["fg_color"] = "#080d0a"
+                    elif isinstance(widget, ctk.CTkLabel):
+                        updated["text_color"] = "#526052"
+                    elif isinstance(widget, ctk.CTkSwitch):
+                        updated.update(state="disabled", text_color="#526052",
+                                       progress_color="#243024", button_color="#202920",
+                                       button_hover_color="#303930")
+                    elif isinstance(widget, ctk.CTkSlider):
+                        updated.update(state="disabled", progress_color="#243024",
+                                       button_color="#202920", button_hover_color="#303930",
+                                       fg_color="#151d15")
+                    elif isinstance(widget, ctk.CTkOptionMenu):
+                        updated.update(state="disabled", fg_color="#151d15",
+                                       button_color="#202920", button_hover_color="#303930",
+                                       text_color="#526052")
+                widget.configure(**updated)
+
+    def _descendants(self, widget):
+        children = widget.winfo_children()
+        return children + [descendant for child in children for descendant in self._descendants(child)]
 
     def show(self):
         if self._visible or self._animating:
