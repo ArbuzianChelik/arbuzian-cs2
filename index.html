@@ -253,6 +253,15 @@
             margin-bottom: 30px;
         }
 
+        /* Стили для инпутов */
+        input[type="text"] {
+            width: 100%; padding: 15px; background: #050a05; border: 1px solid var(--border);
+            border-radius: 8px; color: var(--accent); font-family: 'Fira Code', monospace;
+            font-size: 18px; text-align: center; margin-bottom: 15px; outline: none;
+            transition: 0.3s;
+        }
+        input[type="text"]:focus { border-color: var(--accent); }
+
         .key-display {
             font-family: 'Fira Code', monospace;
             font-size: 26px;
@@ -303,8 +312,8 @@
     </nav>
 
     <section class="hero">
-        <h1>ARBUZIAN CS2 HvH</h1>
-        <p>Продвинутый внутренний чит с обходом защиты на уровне ядра. Идеальный Silent Aim, Visual Spinbot и полный контроль над игрой.</p>
+        <h1>CS2 HvH</h1>
+        <p>Продвинутый чит с интернал и экстернал версией с обходом защиты. Идеальный Silent Aim, Visual Spinbot и полный контроль над игрой.</p>
         <a href="#keygen" class="btn">Получить ключ</a>
     </section>
 
@@ -321,7 +330,7 @@
                     <li><span class="check">✔</span> Проще в разработке и использовании</li>
                     <li><span class="check">✔</span> Меньше риск мгновенного бана при правильной настройке</li>
                     <li><span class="cross">✖</span> Не может изменять состояние игры (отдачу, урон)</li>
-                    <li><span class="cross">✖</span> <b>Silent Aim и Spinbot кривой</b> (фундаментальное ограничение)</li>
+                    <li><span class="cross">✖</span> <b>Не работает Silent Aim и Visual Spinbot</b> (фундаментальное ограничение)</li>
                     <li><span class="check">✔</span> Базовые функции: ESP, Aimbot, Triggerbot, RCS, Bhop</li>
                 </ul>
             </div>
@@ -369,6 +378,8 @@
             <h2>Генератор ключей</h2>
             <p>Лимит: <b>1 ключ в час</b></p>
             
+            <input type="text" id="usernameInput" placeholder="Введите ваш логин" maxlength="20">
+            
             <div class="key-display" id="keyDisplay">Нажмите кнопку ниже</div>
             <button class="copy-btn" id="copyBtn" onclick="copyKey()" style="display: none;">📋 Скопировать ключ</button>
             
@@ -385,8 +396,8 @@
         const genBtn = document.getElementById('genBtn');
         const keyDisplay = document.getElementById('keyDisplay');
         const copyBtn = document.getElementById('copyBtn');
+        const usernameInput = document.getElementById('usernameInput');
         const COOLDOWN_MS = 60 * 60 * 1000; // 1 час
-
         let timerInterval = null;
 
         window.onload = () => {
@@ -399,14 +410,32 @@
             }
         };
 
+        // Функция для получения хеша логина
+        function getUserHash(username) {
+            let hash = 0;
+            for (let i = 0; i < username.length; i++) {
+                hash += username.charCodeAt(i);
+            }
+            return hash;
+        }
+
         function generateKey() {
+            const username = usernameInput.value.trim();
+            if (username.length < 3) {
+                alert("Логин должен быть не менее 3 символов!");
+                return;
+            }
+
             const lastGen = localStorage.getItem('arbuzian_last_gen');
             if (lastGen && (Date.now() - parseInt(lastGen)) < COOLDOWN_MS) {
                 return;
             }
 
             let x = Math.floor(Math.random() * 9000) + 1000;
-            let y = (x * 73 + 1337) % 10000;
+            let userHash = getUserHash(username);
+            
+            // Формула: (XXXX * 73 + 1337 + userHash) % 10000
+            let y = (x * 73 + 1337 + userHash) % 10000;
             let yStr = y.toString().padStart(4, '0');
             let key = `ARBZ-${x}-${yStr}`;
             
@@ -425,17 +454,13 @@
             genBtn.style.cursor = "not-allowed";
             genBtn.style.borderColor = "var(--border)";
             genBtn.style.boxShadow = "none";
-            
             copyBtn.style.display = "none";
 
             let endTime = Date.now() + remainingMs;
-
             clearInterval(timerInterval);
             
             function updateTimer() {
-                let now = Date.now();
-                let left = endTime - now;
-
+                let left = endTime - Date.now();
                 if (left <= 0) {
                     clearInterval(timerInterval);
                     genBtn.disabled = false;
@@ -445,16 +470,12 @@
                     genBtn.style.boxShadow = "0 4px 15px rgba(34, 197, 94, 0.3)";
                     genBtn.innerText = "Сгенерировать";
                     keyDisplay.innerText = "Нажмите кнопку ниже";
-                    keyDisplay.style.color = "var(--accent)";
                     return;
                 }
-
                 let minutes = Math.floor(left / 60000);
                 let seconds = Math.floor((left % 60000) / 1000);
-                
                 genBtn.innerText = `Ждите: ${minutes}м ${seconds}с`;
             }
-
             updateTimer();
             timerInterval = setInterval(updateTimer, 1000);
         }
